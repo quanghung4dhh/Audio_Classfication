@@ -65,7 +65,7 @@
 
 - Sau khi đã quản lý được các tham số ảnh hưởng đến quá trình huấn luyện, tiếp theo sẽ là quy trình đánh giá mô hình trên tập test
 - Sau khi đã huấn luyện, mô hình tốt nhất được lưu checkpoints ở outputs/checkpoints/best_cnn.pth
-- Mô hình tốt nhất được lựa chọn sau mỗi vòng lặp huấn luyện khi mô hình đó có trung bình Validation Loss thấp nhất
+- Nếu Validation Loss tại epoch hiện tại thấp hơn giá trị tốt nhất đã ghi nhận trước đó, trạng thái mô hình sẽ được lưu vào checkpoint. Do đó, checkpoint cuối cùng chứa mô hình có Validation Loss thấp nhất trong quá trình huấn luyện.
 - Checkpoint này sẽ lưu toàn bộ tham số đã học của CNN, validation loss và validation accuracy của mô hình sau vòng lặp huấn luyện, cũng như là các tham số ảnh hưởng đến quá trình huấn luyện
 - Để đánh giá mô hình đã được huấn luyện, ta sử dụng các chỉ số:
 
@@ -230,7 +230,7 @@
 | dog_bark         | 64.29%    | 72.00% | 67.92%   | 100                   |
 | drilling         | 80.00%    | 80.00% | 80.00%   | 100                   |
 | engine_idling    | 63.25%    | 79.57% | 70.48%   | 93                    |
-| gun_shot         | 84.12%    | 100%   | 91.43%   | 32                    |
+| gun_shot         | 84.21%    | 100%   | 91.43%   | 32                    |
 | jackhammer       | 95.24%    | 62.50% | 75.47%   | 96                    |
 | siren            | 64.89%    | 73.49% | 68.93%   | 83                    |
 | street_music     | 88.64%    | 39.00% | 54.17%   | 100                   |
@@ -254,6 +254,10 @@
   - Các cột biểu diễn nhãn dự đoán
   - Các phần tử nằm trên đường chéo chính biểu diễn số mẫu được phân loại chính xác
   - Các phần tử nằm ngoài đường chéo chính biểu diễn số mẫu bị phân loại nhầm
+- Nhận xet:
+  - Lớp street_music có Recall thấp nhất, chỉ đạt 39%, cho thấy nhiều mẫu thuộc lớp này bị phân loại sang các lớp khác.
+  - Lớp gun_shot đạt Recall 100%, cho thấy toàn bộ mẫu thực tế thuộc lớp này được nhận diện đúng.
+  - Những khác biệt này cho thấy khả năng phân biệt đặc trưng âm thanh giữa các lớp của CNN chưa đồng đều.
 - Confusion Matrix giúp xác định những trường hợp phân loại sai cụ thể, từ đó hỗ trợ phân tích nguyên nhân nhầm lẫn giữa các loại âm thanh.
 
 #### 2.9.3. Kết luận:
@@ -280,10 +284,11 @@
 | Training Accuracy tại epoch 25    | 78.68%  |
 | Best Validation Loss              | 0.7845  |
 | Epoch có Best Validation Loss     | 18      |
-| Best Validaion Accuracy           | 76.72%  |
+| Best Validation Accuracy          | 76.72%  |
 | Epoch có Best Validation Accuracy | 13      |
 
-- Ở đây, quá trình huấn luyện kết thúc tạo epoch 25 do cơ chế Early Stopping
+- Ở đây, quá trình huấn luyện kết thúc tại epoch 25 do cơ chế Early Stopping.
+- Checkpoint được lưu là epoch 18 do có Validation Loss tốt nhất
 
 ### 3.2 Phân tích Learning Curves
 
@@ -292,14 +297,11 @@
 
 - Nhận xét:
   - Training Loss giảm từ 1.7315 xuống 0.6661 trong 25 epoch, cho thấy mô hình đã cải thiện khả năng dự đoán trên tập huấn luyện
-  - Training Accuracy tăng từ 36.83% lên 78.68%, cho thấy mô hihf học được các đặc trưng hữu ích từ dữ liệu đầu vào
+  - Training Accuracy tăng từ 36.83% lên 78.68%, cho thấy mô hình học được các đặc trưng hữu ích từ dữ liệu đầu vào
   - Validation Loss có xu hướng giảm trong giai đoạn đầu nhưng dao động ở các epoch tiếp theo. Giá trị thấp nhất đạt 0.7845 tại epoch 18
   - Validation Accuracy đạt giá trị cao nhất tại 76.72% tại epoch 13, sau đó dao động nhưng không duy trì được mức cao nhất này
-
-### 3.3 Nhận xét về khả năng tổng quát hóa
-
-- Training Loss tỉếp tục giảm trong khi Validation Loss dao động và không cải thiện hay ổn định. Điều nayc cho thấy khả năng tỏng quát hóa của mô hình chưa thực sự ổn định
-- Tuy nhiên, vẫn chưa đủ để kết luận mô hình bị Overfitting nghiêm trọng. Vẫn phải xem xét thêm khoảng cách giữa các đường Training và Validatoin, cũng như đánh giá trên tập Test
+  - Training Loss tỉếp tục giảm trong khi Validation Loss dao động và không cải thiện hay ổn định. Điều này cho thấy khả năng tỏng quát hóa của mô hình chưa thực sự ổn định
+  - Tuy nhiên, vẫn chưa đủ để kết luận mô hình bị Overfitting nghiêm trọng. Vẫn phải xem xét thêm khoảng cách giữa các đường Training và Validatoin, cũng như đánh giá trên tập Test
 
 ## 4. Kết luận
 
@@ -314,3 +316,12 @@
   - Hoàn thành báo cáo kết quả thực nghiệm của mô hình CNN baseline.
 - Kết quả cuối cùng, mô hình CNN đạt Test Accuracy 69.89%, Macro-F1 71.71% và Weighted-F1 69.61% trên tập kiểm tra gồm 837 mẫu.
 - Mặc dù mô hình đã nhận dạng tốt một số lớp âm thanh, hiệu suất giữa các lớp vẫn chưa đồng đều. Đây là cơ sở để tiếp tục nghiên cứu các phương pháp cải thiện mô hình.
+
+=================================================================================================
+
+# Reference:
+
+1. scikit-learn – Classification metrics: Precision, Recall, F1-score và Confusion Matrix. Documentation.
+2. PyTorch – Saving and Loading Models. Documentation.
+3. Prechelt, L. (1998). Early Stopping – But When? Neural Networks: Tricks of the Trade, 55–69.
+4. Goodfellow, I., Bengio, Y., & Courville, A. (2016). Deep Learning. MIT Press.
