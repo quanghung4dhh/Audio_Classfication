@@ -239,8 +239,6 @@ On Windows:
 pip install --upgrade pip
 
 pip install -r requirements.txt
-
-pip install scikit-learn
 ```
 
 PyTorch should be installed with a build compatible with your CPU or CUDA environment. Refer to the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
